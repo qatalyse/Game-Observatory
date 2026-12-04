@@ -98,7 +98,7 @@ def prepare(rows: list[dict], charts: list[dict], config: dict | None = None) ->
         if state != "error" and not 200 <= _integer(chart["http_status"], "http_status") < 300:
             raise ValueError("Successful chart requires HTTP success")
         unresolved = ";".join(g.get("game_id", g["app_id"]) for g in spec["games"]
-                              if market_listing(g, key[0])[0] is None)
+                              if key[0] not in g.get("excluded_markets", []) and market_listing(g, key[0])[0] is None)
         if chart["unresolved_game_ids"] != unresolved:
             raise ValueError("Unresolved target list differs from roster")
         dates.add(_stamp(chart["retrieved_at_utc"]).astimezone(ZoneInfo("Asia/Singapore")).date().isoformat())
@@ -109,7 +109,8 @@ def prepare(rows: list[dict], charts: list[dict], config: dict | None = None) ->
     day = next(iter(dates))
     publication_key = f"apple-hoyoverse:{day}"
     games = {(country, genre, g.get("game_id", g["app_id"])): g
-             for country, genre in expected_charts for g in specs[genre]["games"]}
+             for country, genre in expected_charts for g in specs[genre]["games"]
+             if country not in g.get("excluded_markets", [])}
     seen = set()
     for row in rows:
         key = row["country"], row["genre_id"], row["game_id"]
