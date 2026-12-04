@@ -13,9 +13,9 @@ Markets remain SG, US, JP, KR, CN, MY, TH, ID, PH and VN. Genres are checked
 against existing `apple.GENRES`: Adventure (7002) targets Genshin and Star Rail;
 Role-Playing (7014) targets those two plus Zenless Zone Zero, Honkai Impact 3rd
 and Tears of Themis; Action (7001) targets ZZZ and Honkai Impact 3rd; Simulation
-(7015) targets Petit Planet.
+(7015) targets Petit Planet and Tears of Themis outside China.
 
-## Regional listings (roster version four-genres-six-titles-v7)
+## Regional listings (roster version four-genres-six-titles-v8)
 
 A game can have different Apple listings by market. The first version searched
 global IDs everywhere, which missed regional releases. The corrected mapping is:
@@ -52,9 +52,11 @@ retains the original default ID to help join earlier exports. Do not group
 regional listings solely by `app_id`. Duplicate market IDs within a genre and
 inconsistent mappings for the same game across genres are rejected.
 
-Tears of Themis is retained only in Role-Playing, using the already requested
-chart. The user confirmed that their pasted CN entry came from the
-`limit=100/genre=7014` feed. That establishes membership in that requested
+Tears of Themis is retained in Role-Playing and additionally in Simulation
+(7015) outside China. China is excluded from its Simulation target because the
+user identified that as the exception; the existing CN listing remains in
+Role-Playing. The additional Simulation target does not require another chart
+request because Simulation is already fetched for Petit Planet. That establishes membership in that requested
 Top 100 snapshot; the isolated entry does not establish its exact rank.
 Its App ID is **1507310279**, while the global listing is **1517957388**.
 The entry's `category.im:id=6014` denotes Games and does not override the
@@ -75,8 +77,10 @@ fixtures only; they are never inserted as live observations or backfilled.
 Apple's legacy RSS endpoint has no App-ID filter. The tracker fetches each
 market/genre Top Grossing chart once at limit=100, then matches exact App IDs
 locally across every returned entry, preserving the original feed positions,
-including ranks 99 and 100. There are **30 chart requests** and **90 game records**
-with the default config (2 Adventure + 5 Role-Playing + 2 Action targets per market).
+including ranks 99 and 100. There are **40 chart requests** and **109 game records**
+with roster v8 (2 Adventure + 5 Role-Playing + 2 Action targets per market;
+Simulation has Petit Planet in all ten markets and Tears of Themis in the nine
+non-China markets).
 No per-game lookup requests,
 retries, reduced-depth fallback, or title-based matching are used. Legacy
 endpoints can fail or return fewer entries; depth 100 is requested, not promised.
