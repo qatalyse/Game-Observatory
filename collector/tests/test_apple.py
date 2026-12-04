@@ -63,8 +63,10 @@ class AppleCollectorTests(unittest.TestCase):
 
     def test_extracts_legacy_metadata_fields(self):
         grossing, meta = parse_entries(payload(category_id="7014"), 20, "top-grossing")
+        free, _ = parse_entries(payload(category_id="7014"), 20, "top-free")
         new_apps, _ = parse_entries(payload(category_id="7014"), 20, "new-applications")
         self.assertEqual(grossing[0]["position_semantics"], "grossing_chart_rank")
+        self.assertEqual(free[0]["position_semantics"], "free_chart_rank")
         self.assertEqual(new_apps[0]["position_semantics"], "feed_order_not_verified_as_rank")
         self.assertEqual(grossing[0]["artwork_url"], "large.png")
         self.assertEqual(grossing[0]["price_currency"], "SGD")
@@ -75,6 +77,8 @@ class AppleCollectorTests(unittest.TestCase):
     def test_invalid_entries_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             parse_entries(payload(("123", "123")), 20, "top-grossing")
+        with self.assertRaisesRegex(ValueError, "exceeding"):
+            parse_entries(payload(tuple(str(n) for n in range(2))), 1, "top-free")
         with self.assertRaisesRegex(ValueError, "Missing"):
             parse_entries({"feed": {"entry": [{"im:name": {"label": "Bad"}}]}}, 20, "new-applications")
         with self.assertRaises(ValueError):
