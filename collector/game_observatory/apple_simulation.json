@@ -1,0 +1,183 @@
+{
+  "roster_version": "simulation-cross-market-v1",
+  "requested_depth": 100,
+  "genre": "simulation",
+  "genre_id": 7015,
+  "charts": [
+    "top-free",
+    "top-grossing"
+  ],
+  "games": [
+    {
+      "game_id": "petit-planet",
+      "app_id": "6776621908",
+      "title": "Petit Planet",
+      "markets": [
+        "SG",
+        "US",
+        "JP",
+        "KR",
+        "CN",
+        "MY",
+        "TH",
+        "ID",
+        "PH",
+        "VN"
+      ],
+      "market_app_ids": {
+        "CN": "6776623426",
+        "PH": "6776621908",
+        "VN": "6793433962"
+      },
+      "market_mapping_sources": {
+        "CN": "https://apps.apple.com/cn/app/id6776623426",
+        "PH": "https://apps.apple.com/ph/app/petit-planet/id6776621908",
+        "VN": "https://apps.apple.com/vn/app/petit-planet-gamota/id6793433962"
+      }
+    },
+    {
+      "game_id": "pokemon-sleep",
+      "app_id": "1579464667",
+      "title": "Pokémon Sleep",
+      "markets": [
+        "SG",
+        "US",
+        "JP",
+        "KR",
+        "CN",
+        "MY",
+        "TH",
+        "ID",
+        "PH",
+        "VN"
+      ],
+      "market_app_ids": {
+        "CN": null
+      },
+      "market_mapping_notes": {
+        "CN": "Mainland China storefront listing not confirmed; global App ID is intentionally not used as a fallback."
+      }
+    },
+    {
+      "game_id": "love-and-deepspace",
+      "app_id": "6443467666",
+      "title": "Love and Deepspace",
+      "markets": [
+        "SG",
+        "US",
+        "JP",
+        "KR",
+        "CN",
+        "MY",
+        "TH",
+        "ID",
+        "PH",
+        "VN"
+      ],
+      "market_app_ids": {
+        "JP": "6443467980",
+        "CN": "1618911882"
+      },
+      "market_mapping_sources": {
+        "JP": "https://apps.apple.com/jp/app/id6443467980",
+        "CN": "https://apps.apple.com/cn/app/id1618911882"
+      }
+    },
+    {
+      "game_id": "18trip",
+      "app_id": "6476969262",
+      "title": "18TRIP",
+      "markets": [
+        "JP"
+      ],
+      "market_mapping_notes": {
+        "JP": "User-requested Simulation cohort title. The Japanese App Store listing currently labels its primary category Adventure; collector will check whether it appears in the Simulation RSS chart."
+      }
+    },
+    {
+      "game_id": "mahou-tsukai-no-yakusoku",
+      "app_id": "1481949790",
+      "title": "Mahou Tsukai no Yakusoku",
+      "markets": [
+        "JP"
+      ],
+      "market_mapping_sources": {
+        "JP": "https://apps.apple.com/jp/app/id1481949790"
+      }
+    },
+    {
+      "game_id": "stand-my-heroes",
+      "app_id": "1121898899",
+      "title": "Stand My Heroes",
+      "markets": [
+        "JP"
+      ],
+      "market_mapping_sources": {
+        "JP": "https://apps.apple.com/jp/app/id1121898899"
+      }
+    },
+    {
+      "game_id": "yume100",
+      "app_id": "938095479",
+      "title": "Yume100",
+      "markets": [
+        "JP"
+      ],
+      "market_mapping_sources": {
+        "JP": "https://apps.apple.com/jp/app/id938095479"
+      }
+    },
+    {
+      "game_id": "touken-ranbu-online",
+      "app_id": "1044505314",
+      "title": "Touken Ranbu Online",
+      "markets": [
+        "JP"
+      ],
+      "market_mapping_sources": {
+        "JP": "https://apps.apple.com/jp/app/id1044505314"
+      }
+    },
+    {
+      "game_id": "tears-of-themis",
+      "app_id": "1517957388",
+      "title": "Tears of Themis",
+      "markets": [
+        "SG",
+        "US",
+        "JP",
+        "KR",
+        "MY",
+        "TH",
+        "ID",
+        "PH",
+        "VN"
+      ],
+      "market_app_ids": {
+        "VN": null
+      },
+      "market_mapping_sources": {},
+      "market_mapping_notes": {
+        "VN": "Global listing 1517957388 previously returned HTTP 404 in VN; a regional listing has not been verified. This does not prove unavailability."
+      }
+    },
+    {
+      "game_id": "jojo-oraora-overdrive",
+      "app_id": "6741141249",
+      "title": "JoJo no Kimyou na Bouken: OraOra Overdrive",
+      "markets": [
+        "JP",
+        "SG"
+      ],
+      "market_app_ids": {
+        "SG": null
+      },
+      "market_mapping_sources": {
+        "JP": "https://apps.apple.com/jp/app/id6741141249"
+      },
+      "market_mapping_notes": {
+        "SG": "User requested Singapore coverage, but the Singapore App Store listing for App ID 6741141249 has not been independently confirmed. Keep as unresolved until a local listing is confirmed."
+      }
+    }
+  ]
+}
