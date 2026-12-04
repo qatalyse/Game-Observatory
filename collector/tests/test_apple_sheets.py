@@ -17,7 +17,8 @@ from test_apple import payload
 
 _EXPECTED_CONFIG = tracker.load_config()
 EXPECTED_CHARTS = len(tracker.MARKETS) * len(_EXPECTED_CONFIG["genres"])
-EXPECTED_RANKINGS = len(tracker.MARKETS) * sum(len(spec["games"]) for spec in _EXPECTED_CONFIG["genres"])
+EXPECTED_RANKINGS = sum(1 for country in tracker.MARKETS for spec in _EXPECTED_CONFIG["genres"]
+                        for game in spec["games"] if country not in game.get("excluded_markets", []))
 
 
 def strings(rows, fields):
