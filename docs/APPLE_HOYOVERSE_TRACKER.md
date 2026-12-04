@@ -15,7 +15,7 @@ Role-Playing (7014) targets those two plus Zenless Zone Zero, Honkai Impact 3rd
 and Tears of Themis; Action (7001) targets ZZZ and Honkai Impact 3rd.
 No Card or Simulation chart requests are added.
 
-## Regional listings (roster version three-genres-five-titles-v4)
+## Regional listings (roster version four-genres-six-titles-v5)
 
 A game can have different Apple listings by market. The first version searched
 global IDs everywhere, which missed regional releases. The corrected mapping is:
