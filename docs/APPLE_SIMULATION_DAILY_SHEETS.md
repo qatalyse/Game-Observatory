@@ -9,8 +9,7 @@ publication receipts and row keys.
 
 The Apple legacy RSS charts requested each day are:
 
-- Top Free: `topfreeapplications`
-- Top Grossing: `topgrossingapplications`
+- Top Grossing only: `topgrossingapplications`
 - Apple genre: Simulation (`7015`)
 - Markets: SG, US, JP, KR, CN, MY, TH, ID, PH and VN (the union of configured
   target markets; all ten are currently represented).
@@ -65,7 +64,7 @@ as the corresponding HoYoverse daily tabs:
   the same chart metadata and status columns.
 
 The only differences are the tab names, the Simulation roster contents, and
-row values (`feed_type` is Top Free or Top Grossing). There is no extra
+row values (`feed_type` is `topgrossingapplications`). There is no extra
 `target_count` column. This allows the same Tableau field mappings and reusable
 calculation patterns to work across both workbooks, subject to selecting the
 appropriate feed type.
@@ -73,7 +72,7 @@ appropriate feed type.
 ## Expected daily volume and semantics
 
 There are currently 47 configured title-market combinations. Each is checked
-against both chart types:
+against the Top Grossing chart only:
 
 - **94 ranking observations** (47 target-market combinations × 2 chart types)
 - **20 chart-status observations** (10 markets × 2 chart types)
@@ -88,8 +87,8 @@ Important fields include `collection_date` (added by the publisher),
 `observed_title`, `rank`, `status`, `coverage_depth`, `chart_status`,
 `mapping_status`, `mapping_source_url` and `mapping_note`.
 
-Top Free and Top Grossing are kept separate through `feed_type`. Both are
-ranked chart types in the collector; ranks are never compared across chart types.
+Only Top Grossing is collected in this workbook. `feed_type` remains in the
+schema to match the HoYoverse workbook and identify the chart type.
 An observed target is `ranked`. A resolved App ID absent from a complete
 100-entry chart is `outside-chart`. Absence from a partial chart is
 `unknown`. An explicit null market mapping is `unknown` with
