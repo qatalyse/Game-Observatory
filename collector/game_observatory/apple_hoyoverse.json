@@ -1,5 +1,5 @@
 {
-  "roster_version": "four-genres-six-titles-v7",
+  "roster_version": "four-genres-six-titles-v8",
   "requested_depth": 100,
   "genres": [
     {
@@ -185,6 +185,24 @@
             "PH": "https://apps.apple.com/ph/app/petit-planet/id6776621908",
             "VN": "https://apps.apple.com/vn/app/petit-planet-gamota/id6793433962"
           }
+        },
+        {
+          "app_id": "1517957388",
+          "title": "Tears of Themis",
+          "game_id": "tears-of-themis",
+          "market_app_ids": {
+            "CN": "1507310279",
+            "VN": null
+          },
+          "market_mapping_sources": {
+            "CN": "https://apps.apple.com/cn/app/未定事件簿/id1507310279"
+          },
+          "market_mapping_notes": {
+            "VN": "Global listing 1517957388 returned HTTP 404 in VN during audit; a regional listing has not been verified. This does not prove unavailability."
+          },
+          "excluded_markets": [
+            "CN"
+          ]
         }
       ]
     }
