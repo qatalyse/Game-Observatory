@@ -1,15 +1,16 @@
 # Daily Apple Simulation cross-market collection
 
-This workflow maintains a separate Apple Top Grossing ranking history in the dedicated
+This workflow maintains a separate Apple Simulation ranking history in the dedicated
 [Simulation workbook](https://docs.google.com/spreadsheets/d/1kOHGWGVVJ-c-Ar4q29auUYhDhuTqW_WRCpJFkf-TbTk/edit).
 It is separate from the HoYoverse Top Grossing workbook and has its own
 publication receipts and row keys.
 
 ## Collection scope
 
-The Apple legacy RSS chart requested each day is:
+The Apple legacy RSS charts requested each day are:
 
-- Top Grossing only: `topgrossingapplications`
+- Top Free: `topfreeapplications`
+- Top Grossing: `topgrossingapplications`
 - Apple genre: Simulation (`7015`)
 - Markets: SG, US, JP, KR, CN, MY, TH, ID, PH and VN (the union of configured
   target markets; all ten are currently represented).
@@ -64,7 +65,7 @@ as the corresponding HoYoverse daily tabs:
   the same chart metadata and status columns.
 
 The only differences are the tab names, the Simulation roster contents, and
-row values (`feed_type` is `topgrossingapplications`). There is no extra
+row values (`feed_type` is Top Free or Top Grossing). There is no extra
 `target_count` column. This allows the same Tableau field mappings and reusable
 calculation patterns to work across both workbooks, subject to selecting the
 appropriate feed type.
@@ -72,10 +73,10 @@ appropriate feed type.
 ## Expected daily volume and semantics
 
 There are currently 47 configured title-market combinations. Each is checked
-against the Top Grossing chart only:
+against both chart types:
 
-- **47 ranking observations** (one per configured title-market combination)
-- **10 chart-status observations** (one per market)
+- **94 ranking observations** (47 title-market combinations × 2 chart types)
+- **20 chart-status observations** (10 markets × 2 chart types)
 
 The two CSV artifacts are:
 
@@ -87,8 +88,8 @@ Important fields include `collection_date` (added by the publisher),
 `observed_title`, `rank`, `status`, `coverage_depth`, `chart_status`,
 `mapping_status`, `mapping_source_url` and `mapping_note`.
 
-Only Top Grossing is collected in this workbook. `feed_type` remains in the
-schema to match the HoYoverse workbook and identify the chart type.
+Top Free and Top Grossing are collected separately through `feed_type`.
+Their rankings are never compared against one another.
 An observed target is `ranked`. A resolved App ID absent from a complete
 100-entry chart is `outside-chart`. Absence from a partial chart is
 `unknown`. An explicit null market mapping is `unknown` with
