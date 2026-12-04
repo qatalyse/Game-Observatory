@@ -379,7 +379,7 @@ class RegionalListingTests(unittest.TestCase):
                 self.assertEqual({r["genre_id"] for r in rows if r["game_id"] == "tears-of-themis"}, {7014})
                 self.assertEqual(len(calls), EXPECTED_CHARTS)
                 self.assertEqual({url.split("/genre=")[1].split("/")[0] for url in calls},
-                                 {"7001", "7002", "7014"})
+                                 {"7001", "7002", "7014", "7015"})
                 self.assertEqual((len(rows), len(statuses)), (EXPECTED_ROWS, EXPECTED_CHARTS))
 
     def test_override_is_market_specific_and_never_matches_global_id_in_cn(self):
