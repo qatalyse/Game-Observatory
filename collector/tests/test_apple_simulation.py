@@ -67,7 +67,7 @@ class SimulationCollectorTests(unittest.TestCase):
         self.assertEqual(expected_rows, 94)
         self.assertEqual({s["chart_status"] for s in statuses}, {"complete"})
         self.assertEqual({r["feed_type"] for r in rows}, {CHARTS["top-free"], CHARTS["top-grossing"]})
-        self.assertEqual({r["genre_id"] for r in rows}, {"7015"})
+        self.assertEqual({r["genre_id"] for r in rows}, {7015})
         self.assertEqual({r["game_id"] for r in rows}, {g["game_id"] for g in self.config["games"]})
         self.assertEqual(
             {r["rank"] for r in rows if r["game_id"] == "petit-planet" and r["country"] == "CN"},
