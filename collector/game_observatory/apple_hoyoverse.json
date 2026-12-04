@@ -1,5 +1,5 @@
 {
-  "roster_version": "four-genres-six-titles-v5",
+  "roster_version": "four-genres-six-titles-v6",
   "requested_depth": 100,
   "genres": [
     {
@@ -174,7 +174,19 @@
         {
           "app_id": "6776621908",
           "title": "Petit Planet",
-          "game_id": "petit-planet"
+          "game_id": "petit-planet",
+          "market_app_ids": {
+            "CN": "6776623426",
+            "PH": null,
+            "VN": null
+          },
+          "market_mapping_sources": {
+            "CN": "https://apps.apple.com/cn/app/id6776623426"
+          },
+          "market_mapping_notes": {
+            "PH": "Regional App Store listing has not yet been verified. Do not assume the global listing is valid in this storefront.",
+            "VN": "Regional App Store listing has not yet been verified. Do not assume the global listing is valid in this storefront."
+          }
         }
       ]
     }
