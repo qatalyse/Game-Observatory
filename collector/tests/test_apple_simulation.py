@@ -45,7 +45,7 @@ class SimulationCollectorTests(unittest.TestCase):
         self.assertEqual(games["love-and-deepspace"]["market_app_ids"]["JP"], "6443467980")
         self.assertEqual(games["love-and-deepspace"]["market_app_ids"]["CN"], "1618911882")
 
-    def test_daily_collection_fetches_20_charts_and_writes_only_target_observations(self):
+    def test_daily_collection_fetches_10_grossing_charts_and_writes_only_target_observations(self):
         calls = []
         def fetch(url):
             calls.append(url)
@@ -62,7 +62,7 @@ class SimulationCollectorTests(unittest.TestCase):
         rows, statuses = tracker.collect(
             self.config, fetch=fetch, clock=lambda: FIXED, run_id="simulation-fixture"
         )
-        expected_rows = sum(len(g["markets"]) for g in self.config["games"]) * 2
+        expected_rows = sum(len(g["markets"]) for g in self.config["games"])
         self.assertEqual(len(calls), 10)
         self.assertEqual(len(statuses), 10)
         self.assertEqual(len(rows), expected_rows)
@@ -105,7 +105,7 @@ class SimulationCollectorTests(unittest.TestCase):
             self.config, fetch=lambda url: (partial, 200), clock=lambda: FIXED
         )
         petit = next(r for r in rows if r["game_id"] == "petit-planet" and r["country"] == "SG"
-                     and r["feed_type"] == CHARTS["top-free"])
+                     and r["feed_type"] == CHARTS["top-grossing"])
         self.assertEqual((petit["status"], petit["status_reason"]), ("unknown", "incomplete_chart"))
 
     def test_simulation_sheet_columns_mirror_hoyoverse_sheet_exactly(self):
