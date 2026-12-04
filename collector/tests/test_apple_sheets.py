@@ -194,7 +194,7 @@ class PublishingTests(unittest.TestCase):
         self.assertEqual(report["status"], "published")
         self.assertEqual(len(client.writes), 1)
         self.assertEqual(len(client.tables[sheets.DEFAULT_RANK_TAB]), EXPECTED_RANKINGS + 1)
-        self.assertEqual(len(client.tables[sheets.DEFAULT_CHART_TAB]), 31)
+        self.assertEqual(len(client.tables[sheets.DEFAULT_CHART_TAB]), EXPECTED_CHARTS + 1)
         self.assertEqual(client.tables[sheets.DEFAULT_RANK_TAB][0], list(sheets.RANK_HEADERS))
         self.assertEqual(len(client.state["developerMetadata"]), 1)
         self.assertTrue(any("createDeveloperMetadata" in r for r in client.writes[0]))
