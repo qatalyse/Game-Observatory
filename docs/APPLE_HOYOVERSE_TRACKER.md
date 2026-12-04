@@ -15,7 +15,7 @@ Role-Playing (7014) targets those two plus Zenless Zone Zero, Honkai Impact 3rd
 and Tears of Themis; Action (7001) targets ZZZ and Honkai Impact 3rd; Simulation
 (7015) targets Petit Planet.
 
-## Regional listings (roster version four-genres-six-titles-v6)
+## Regional listings (roster version four-genres-six-titles-v7)
 
 A game can have different Apple listings by market. The first version searched
 global IDs everywhere, which missed regional releases. The corrected mapping is:
@@ -27,7 +27,7 @@ global IDs everywhere, which missed regional releases. The corrected mapping is:
 | Zenless Zone Zero | 1606356401 | 1606359076 | 6476137851 | — |
 | Honkai Impact 3rd | 1336342304 | 1143402987 | 6448864292 | SG/MY/TH/ID/PH: 1299582178; JP: 1172809651; KR: 1286705196 |
 | Tears of Themis | 1517957388 | 1507310279 | unresolved | — |
-| Petit Planet / 星布谷地 | 6776621908 | 6776623426 | unresolved | PH: unresolved |
+| Petit Planet / 星布谷地 | 6776621908 | 6776623426 | 6793433962 | PH: 6776621908 |
 
 Each override has an Apple listing reference in `market_mapping_sources`.
 Examples: [CN Star Rail](https://apps.apple.com/cn/app/id1523037824),
@@ -35,11 +35,13 @@ Examples: [CN Star Rail](https://apps.apple.com/cn/app/id1523037824),
 [VN Star Rail](https://apps.apple.com/vn/app/honkai-star-rail-3t-online/id6451473600),
 [VN Genshin](https://apps.apple.com/vn/app/genshin-impact-funtap/id6451477469),
 [VN ZZZ](https://apps.apple.com/vn/app/zenless-zone-zero-gamota/id6476137851),
-and [CN Petit Planet / 星布谷地](https://apps.apple.com/cn/app/id6776623426).
+[CN Petit Planet / 星布谷地](https://apps.apple.com/cn/app/id6776623426),
+[VN Petit Planet](https://apps.apple.com/vn/app/petit-planet-gamota/id6793433962),
+and [PH Petit Planet](https://apps.apple.com/ph/app/petit-planet/id6776621908).
 
 `market_app_ids` overrides the default ID for that country. An explicit JSON
 `null` means unresolved: **do not fall back to the global ID**. This is used
-for VN Tears of Themis and PH/VN Petit Planet, whose regional listings remain unverified. An unresolved
+for VN Tears of Themis, whose regional listing remains unverified. An unresolved
 mapping is not proof of unavailability.
 Missing override keys retain the configured default. Custom legacy rosters with
 only `app_id` and `title` remain supported.
