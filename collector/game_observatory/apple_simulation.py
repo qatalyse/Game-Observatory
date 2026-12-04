@@ -47,8 +47,8 @@ def validate_config(config):
         raise ValueError("requested_depth must be an integer from 1 to 100")
     if config.get("genre") != "simulation" or config.get("genre_id") != GENRES["simulation"]:
         raise ValueError("Simulation roster must use Apple genre 7015")
-    if config.get("charts") != ["top-free", "top-grossing"]:
-        raise ValueError("Simulation roster must configure Top Free and Top Grossing")
+    if config.get("charts") != ["top-grossing"]:
+        raise ValueError("Simulation roster must configure Top Grossing only")
     games = config.get("games")
     if not isinstance(games, list) or not games:
         raise ValueError("Simulation roster requires games")
