@@ -124,8 +124,8 @@ sample; the source does not provide historical snapshots.
 ## Manual HoYoverse targeted tracker
 
 The additional **Export HoYoverse Apple targeted rankings** manual workflow
-matches configured App IDs in Adventure and Role-Playing Top Grossing charts
-across all ten markets. It exports one game record per target and separate
+matches configured App IDs in Adventure, Role-Playing, Action and Simulation
+Top Grossing charts across all ten markets. It exports one game record per target and separate
 chart statuses, including unknowns and errors. See the [roster, CSV contract
 and status rules](../docs/APPLE_HOYOVERSE_TRACKER.md).
 
