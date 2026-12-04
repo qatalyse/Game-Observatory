@@ -38,7 +38,7 @@ jobs:
           python-version: "3.11"
       - name: Run offline collector and publisher tests
         run: python -m unittest discover -s tests -v
-      - name: Collect Top Grossing Simulation targets
+      - name: Collect Top Free and Top Grossing Simulation targets
         id: collect
         continue-on-error: true
         run: python -m game_observatory.apple_simulation --output data/apple-simulation
