@@ -19,11 +19,11 @@ COMMON_FIELDS = (
     "feed_updated_at", "feed_fields", "entry_fields",
 )
 RANK_FIELDS = COMMON_FIELDS + (
-    "game_id", "title", "app_id", "canonical_app_id", "observed_title", "rank",
-    "status", "store_url", "mapping_status", "mapping_source_url", "mapping_note",
-    "status_reason",
+    "app_id", "title", "observed_title", "rank", "status", "store_url",
+    "game_id", "canonical_app_id", "mapping_status", "mapping_source_url",
+    "mapping_note", "status_reason",
 )
-STATUS_FIELDS = COMMON_FIELDS + ("source_count", "chart_complete", "target_count", "unresolved_game_ids")
+STATUS_FIELDS = COMMON_FIELDS + ("source_count", "chart_complete", "unresolved_game_ids")
 CONFIG_NAME = "apple_simulation.json"
 
 
