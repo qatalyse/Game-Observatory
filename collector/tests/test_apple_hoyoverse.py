@@ -17,6 +17,9 @@ from test_apple import payload
 FIXED = datetime(2026, 11, 19, tzinfo=timezone.utc)
 GENSHIN = "1517783697"
 STAR_RAIL = "1599719154"
+_EXPECTED_CONFIG = tracker.load_config()
+EXPECTED_CHARTS = len(MARKETS) * len(_EXPECTED_CONFIG["genres"])
+EXPECTED_ROWS = len(MARKETS) * sum(len(spec["games"]) for spec in _EXPECTED_CONFIG["genres"])
 
 
 class TargetedTests(unittest.TestCase):
@@ -37,12 +40,13 @@ class TargetedTests(unittest.TestCase):
         self.assertEqual(config["requested_depth"], 100)
         self.assertEqual(MARKETS, ("SG", "US", "JP", "KR", "CN", "MY", "TH", "ID", "PH", "VN"))
         self.assertEqual([(g["genre"], g["genre_id"]) for g in config["genres"]],
-                         [("adventure", 7002), ("role-playing", 7014), ("action", 7001)])
-        adventure, rpg, action = config["genres"]
+                         [("adventure", 7002), ("role-playing", 7014), ("action", 7001), ("simulation", 7015)])
+        adventure, rpg, action, simulation = config["genres"]
         self.assertEqual([g["app_id"] for g in adventure["games"]], [GENSHIN, STAR_RAIL])
         self.assertEqual([g["app_id"] for g in rpg["games"]],
                          [GENSHIN, STAR_RAIL, "1606356401", "1336342304", "1517957388"])
         self.assertEqual([g["app_id"] for g in action["games"]], ["1606356401", "1336342304"])
+        self.assertEqual([g["app_id"] for g in simulation["games"]], ["6776621908"])
         self.assertTrue(TRACKED_GAME_IDS <= {g["app_id"] for g in rpg["games"]})
         self.assertTrue(all(GENRES[g["genre"]] == g["genre_id"] for g in config["genres"]))
 
@@ -77,27 +81,27 @@ class TargetedTests(unittest.TestCase):
             return response, 200
 
         rows, statuses = self.collect(fetch=fetch)
-        self.assertEqual(len(calls), 30)
+        self.assertEqual(len(calls), EXPECTED_CHARTS)
         self.assertEqual(set(calls), {
             f"https://itunes.apple.com/{m.lower()}/rss/topgrossingapplications/limit=100/genre={g}/json"
-            for m in MARKETS for g in (7002, 7014, 7001)
+            for m in MARKETS for g in (7002, 7014, 7001, 7015)
         })
-        self.assertEqual(len(rows), 90)
-        self.assertEqual(len(statuses), 30)
+        self.assertEqual(len(rows), EXPECTED_ROWS)
+        self.assertEqual(len(statuses), EXPECTED_CHARTS)
         required = {"run_id", "snapshot_id", "retrieved_at_utc", "country", "genre_id",
                     "app_id", "rank", "status", "chart_status", "coverage_depth",
                     "requested_depth", "source", "source_url", "http_status", "error"}
         self.assertTrue(required <= set(rows[0]))
         self.assertEqual(set(rows[0]), set(tracker.FIELDS))
         self.assertEqual(set(statuses[0]), set(tracker.STATUS_FIELDS))
-        self.assertEqual(len({s["snapshot_id"] for s in statuses}), 30)
-        self.assertEqual(len({(r["run_id"], r["country"], r["genre_id"], r["app_id"]) for r in rows}), 90)
+        self.assertEqual(len({s["snapshot_id"] for s in statuses}), EXPECTED_CHARTS)
+        self.assertEqual(len({(r["run_id"], r["country"], r["genre_id"], r["app_id"]) for r in rows}), EXPECTED_ROWS)
         for s in statuses:
             self.assertEqual(s["chart_status"], "complete")
             self.assertTrue(s["chart_complete"])
             self.assertEqual(s["coverage_depth"], 100)
             matches = [r for r in rows if r["snapshot_id"] == s["snapshot_id"]]
-            self.assertEqual(len(matches), {7002: 2, 7014: 5, 7001: 2}[s["genre_id"]])
+            self.assertEqual(len(matches), {7002: 2, 7014: 5, 7001: 2, 7015: 1}[s["genre_id"]])
             for r in matches:
                 self.assertEqual({k: r[k] for k in tracker.COMMON_FIELDS},
                                  {k: s[k] for k in tracker.COMMON_FIELDS})
@@ -126,7 +130,7 @@ class TargetedTests(unittest.TestCase):
         for response in (payload(()), {"feed": {}}):
             with self.subTest(response=response):
                 rows, statuses = self.collect(response)
-                self.assertEqual(len(rows), 90)
+                self.assertEqual(len(rows), EXPECTED_ROWS)
                 self.assertEqual({r["status"] for r in rows}, {"unknown"})
                 self.assertEqual({s["chart_status"] for s in statuses}, {"empty"})
                 self.assertTrue(all(r["rank"] is None for r in rows))
@@ -151,7 +155,7 @@ class TargetedTests(unittest.TestCase):
         for response in cases:
             with self.subTest(response=response):
                 rows, statuses = self.collect(response)
-                self.assertEqual(len(rows), 90)
+                self.assertEqual(len(rows), EXPECTED_ROWS)
                 self.assertEqual({r["status"] for r in rows}, {"error"})
                 self.assertTrue(all(r["rank"] is None for r in rows))
                 self.assertTrue(all(s["error"] and not s["chart_complete"] for s in statuses))
@@ -171,9 +175,9 @@ class TargetedTests(unittest.TestCase):
             return payload((GENSHIN,)), 200
 
         rows, statuses = self.collect(fetch=fetch)
-        self.assertEqual(len(rows), 90)
-        self.assertEqual(len(statuses), 30)
-        self.assertEqual(sum(s["chart_status"] == "error" for s in statuses), 15)
+        self.assertEqual(len(rows), EXPECTED_ROWS)
+        self.assertEqual(len(statuses), EXPECTED_CHARTS)
+        self.assertEqual(sum(s["chart_status"] == "error" for s in statuses), 20)
         self.assertEqual(next(s for s in statuses if s["country"] == "US")["http_status"], 503)
         self.assertEqual({r["status"] for r in rows if r["country"] == "US"}, {"error"})
         self.assertEqual({r["status"] for r in rows if r["country"] == "VN"}, {"ranked", "unknown"})
@@ -188,8 +192,8 @@ class TargetedTests(unittest.TestCase):
              patch.object(Path, "open", side_effect=AssertionError("unexpected file access")), \
              patch("game_observatory.apple.urlopen", side_effect=AssertionError("unexpected network")):
             rows, statuses = tracker.collect(config, fetch=fetch)
-        self.assertEqual(len(calls), 30)
-        self.assertEqual((len(rows), len(statuses)), (90, 30))
+        self.assertEqual(len(calls), EXPECTED_CHARTS)
+        self.assertEqual((len(rows), len(statuses)), (EXPECTED_ROWS, EXPECTED_CHARTS))
 
     def test_csv_contract_errors_nulls_unicode_and_artifact_only_cli(self):
         def fetch(url):
@@ -215,14 +219,14 @@ class TargetedTests(unittest.TestCase):
                     self.assertEqual(reader.fieldnames, list(fields))
                     tables.append(list(reader))
             rows, statuses = tables
-            self.assertEqual((len(rows), len(statuses)), (90, 30))
+            self.assertEqual((len(rows), len(statuses)), (EXPECTED_ROWS, EXPECTED_CHARTS))
             self.assertEqual(rows[0]["observed_title"], '原神, "世界"\n冒険')
             self.assertEqual(rows[1]["rank"], "")
             self.assertEqual(rows[1]["status"], "unknown")
             self.assertEqual({r["run_id"] for r in rows}, {"github-12345-2"})
             self.assertEqual(next(s for s in statuses if s["country"] == "US")["error"],
                              'OSError: offline, "retry"\nlater')
-            self.assertEqual(json.loads(stdout.getvalue())["chart_requests"], 30)
+            self.assertEqual(json.loads(stdout.getvalue())["chart_requests"], EXPECTED_CHARTS)
 
     def test_cli_all_empty_still_exports_and_returns_success(self):
         with tempfile.TemporaryDirectory() as directory, \
@@ -240,7 +244,7 @@ class TargetedTests(unittest.TestCase):
             path.write_text(json.dumps(config), encoding="utf-8")
             loaded = tracker.load_config(path)
         rows, statuses = tracker.collect(loaded, fetch=lambda u: (payload(()), 200))
-        self.assertEqual((len(rows), len(statuses)), (100, 30))
+        self.assertEqual((len(rows), len(statuses)), (EXPECTED_ROWS + 10, EXPECTED_CHARTS))
 
     def test_workflow_is_manual_and_artifacts_survive_errors(self):
         workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/apple-hoyoverse-targeted.yml").read_text()
@@ -273,7 +277,8 @@ class RegionalListingTests(unittest.TestCase):
             for country, app_id in markets.items():
                 with self.subTest(game_id=game_id, country=country):
                     self.assertEqual(tracker.market_listing(games[game_id], country)[0], app_id)
-        self.assertEqual(set(games), {"genshin-impact", "honkai-star-rail", "zenless-zone-zero", "honkai-impact-3rd", "tears-of-themis"})
+        self.assertEqual(set(games), {"genshin-impact", "honkai-star-rail", "zenless-zone-zero", "honkai-impact-3rd", "tears-of-themis", "petit-planet"})
+        self.assertEqual(games["petit-planet"]["app_id"], "6776621908")
         self.assertEqual(tracker.market_listing(games["genshin-impact"], "US"),
                          (GENSHIN, "default"))
 
@@ -300,9 +305,9 @@ class RegionalListingTests(unittest.TestCase):
             return payload(ids), 200
 
         rows, statuses = tracker.collect(fetch=fetch, run_id="regional-regression")
-        self.assertEqual((len(calls), len(statuses), len(rows)), (30, 30, 90))
-        self.assertEqual(len(set(calls)), 30)
-        self.assertEqual(len({(r["country"], r["genre_id"], r["game_id"]) for r in rows}), 90)
+        self.assertEqual((len(calls), len(statuses), len(rows)), (EXPECTED_CHARTS, EXPECTED_CHARTS, EXPECTED_ROWS))
+        self.assertEqual(len(set(calls)), EXPECTED_CHARTS)
+        self.assertEqual(len({(r["country"], r["genre_id"], r["game_id"]) for r in rows}), EXPECTED_ROWS)
         for row in rows:
             ranks = fixture_ranks.get((row["country"], str(row["genre_id"])), {})
             if row["app_id"] in ranks:
@@ -311,12 +316,12 @@ class RegionalListingTests(unittest.TestCase):
                 self.assertEqual(row["mapping_status"], "market-override")
         self.assertEqual({r["game_id"] for r in rows},
                          {"genshin-impact", "honkai-star-rail", "zenless-zone-zero",
-                          "honkai-impact-3rd", "tears-of-themis"})
+                          "honkai-impact-3rd", "tears-of-themis", "petit-planet"})
         self.assertEqual({r["game_id"] for r in rows if r["genre_id"] == 7001},
                          {"zenless-zone-zero", "honkai-impact-3rd"})
         self.assertEqual({r["game_id"] for r in rows if r["genre_id"] == 7014},
                          {"genshin-impact", "honkai-star-rail", "zenless-zone-zero",
-                          "honkai-impact-3rd", "tears-of-themis"})
+                          "honkai-impact-3rd", "tears-of-themis", "petit-planet"})
         star_rows = [r for r in rows if r["game_id"] == "honkai-star-rail"]
         self.assertEqual({r["canonical_app_id"] for r in star_rows}, {STAR_RAIL})
         self.assertEqual({r["app_id"] for r in star_rows},
@@ -370,10 +375,10 @@ class RegionalListingTests(unittest.TestCase):
                 self.assertEqual(row["observed_title"], "未定事件簿")
                 self.assertEqual(row["coverage_depth"], 100)
                 self.assertEqual({r["genre_id"] for r in rows if r["game_id"] == "tears-of-themis"}, {7014})
-                self.assertEqual(len(calls), 30)
+                self.assertEqual(len(calls), EXPECTED_CHARTS)
                 self.assertEqual({url.split("/genre=")[1].split("/")[0] for url in calls},
                                  {"7001", "7002", "7014"})
-                self.assertEqual((len(rows), len(statuses)), (90, 30))
+                self.assertEqual((len(rows), len(statuses)), (EXPECTED_ROWS, EXPECTED_CHARTS))
 
     def test_override_is_market_specific_and_never_matches_global_id_in_cn(self):
         ids = [str(700000 + n) for n in range(100)]
@@ -399,7 +404,7 @@ class RegionalListingTests(unittest.TestCase):
         self.assertEqual((cn_star["rank"], cn_star["status"], cn_star["chart_status"]), (1, "ranked", "partial"))
         self.assertEqual((cn_genshin["rank"], cn_genshin["status"]), (None, "unknown"))
         self.assertEqual({r["status"] for r in rows if r["country"] == "VN"}, {"error"})
-        self.assertEqual(len(statuses), 30)
+        self.assertEqual(len(statuses), EXPECTED_CHARTS)
 
     def test_invalid_market_config_rejected_before_fetch(self):
         original = tracker.load_config()
@@ -431,7 +436,7 @@ class RegionalListingTests(unittest.TestCase):
         vn_zzz = next(r for r in rows if r["country"] == "VN" and r["game_id"] == "zenless-zone-zero")
         self.assertEqual((cn["app_id"], cn["canonical_app_id"]), ("1467190251", GENSHIN))
         self.assertEqual((vn_zzz["app_id"], vn_zzz["rank"], vn_zzz["status"]), ("6476137851", "", "unknown"))
-        self.assertEqual(len(rows), 90)
+        self.assertEqual(len(rows), EXPECTED_ROWS)
 
 
 if __name__ == "__main__":
