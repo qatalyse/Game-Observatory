@@ -29,7 +29,7 @@ Current roster:
 | Petit Planet | Global (10) | Global `6776621908`; CN `6776623426`; VN `6793433962` |
 | Pokémon Sleep | Global (10) | `1579464667`; CN explicitly unresolved pending storefront confirmation |
 | Love and Deepspace | Global (10) | Global `6443467666`; JP `6443467980`; CN `1618911882` |
-| 18TRIP | JP | `6476969262`; Apple currently labels the listing Adventure, not Simulation |
+| 18TRIP | JP | `6476969262`; Apple classifies it under both Adventure and Simulation |
 | Mahou Tsukai no Yakusoku | JP | `1481949790` |
 | Stand My Heroes | JP | `1121898899` |
 | Yume100 | JP | `938095479` |
@@ -41,11 +41,10 @@ Current roster:
 A game that is not actually in Apple's Simulation chart will be recorded as
 `outside-chart` only when the requested chart is complete. That does not mean
 the App ID is invalid. The roster's `market_mapping_notes` preserve category
-mismatches and unresolved storefront details for interpretation. In particular,
-18TRIP and Disney Sparklink Stars are retained because they are requested
-watchlist titles, but Apple currently classifies them under Adventure. If they
-do not appear in Simulation feeds, the collector will not silently move them
-to another category.
+and storefront context. 18TRIP is classified under both Adventure and Simulation;
+this workbook tracks its Simulation ranking. Disney Sparklink Stars is currently
+listed under Adventure and remains a requested watchlist target. Neither title
+is silently moved to another category.
 
 The Tears of Themis target is included in this separate Simulation watchlist
 for every configured market except China, following the user's market/category
@@ -53,6 +52,23 @@ observation. The existing HoYoverse Top Grossing workflow also includes Tears
 of Themis in Simulation outside China while retaining its existing
 Role-Playing observations. That addition reuses the existing Simulation chart
 requests and does not increase the HoYoverse chart-request count.
+
+## Workbook column structure
+
+The two Simulation tabs deliberately use the **same column names and order**
+as the corresponding HoYoverse daily tabs:
+
+- `SimulationRankHistory` mirrors `HoYoRankHistory` exactly, including the
+  `collection_date`, `publication_key`, `record_key` prefix and every collector
+  field after it.
+- `SimulationChartStatuses` mirrors `HoYoChartStatuses` exactly, including
+  the same chart metadata and status columns.
+
+The only differences are the tab names, the Simulation roster contents, and
+row values (`feed_type` is Top Free or Top Grossing). There is no extra
+`target_count` column. This allows the same Tableau field mappings and reusable
+calculation patterns to work across both workbooks, subject to selecting the
+appropriate feed type.
 
 ## Expected daily volume and semantics
 
