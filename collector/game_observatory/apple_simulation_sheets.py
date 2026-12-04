@@ -12,7 +12,7 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 from . import apple_sheets as shared
-from .apple import MARKETS
+from .apple import CHARTS, MARKETS
 from .apple_simulation import COMMON_FIELDS, RANK_FIELDS, STATUS_FIELDS, load_config, market_listing, validate_config
 
 RANK_TAB = "SimulationRankHistory"
@@ -177,7 +177,15 @@ def publish(client, batch, rank_tab=RANK_TAB, status_tab=STATUS_TAB):
         "location":{"spreadsheet":True},"visibility":"DOCUMENT"}}})
     if len(json.dumps(requests,ensure_ascii=False).encode("utf-8")) > 1_800_000:
         raise ValueError("Simulation upload exceeds 1.8 MB safety limit")
-    client.batch(requests)
+    try:
+        client.batch(requests)
+    except shared.SheetsError:
+        after = client.metadata()
+        committed = next((m for m in after.get("developerMetadata", [])
+                          if m.get("metadataId") == batch["marker_id"]), None)
+        if committed and committed.get("metadataKey") == MARKER_KEY and committed.get("metadataValue") == marker_value:
+            return {"status":"already_published","publication_key":batch["publication_key"]}
+        raise
     return {"status":"published","publication_key":batch["publication_key"],
             "ranking_rows":len(batch["rankings"]),"chart_rows":len(batch["charts"])}
 
