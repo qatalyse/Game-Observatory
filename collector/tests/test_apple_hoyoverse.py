@@ -19,7 +19,8 @@ GENSHIN = "1517783697"
 STAR_RAIL = "1599719154"
 _EXPECTED_CONFIG = tracker.load_config()
 EXPECTED_CHARTS = len(MARKETS) * len(_EXPECTED_CONFIG["genres"])
-EXPECTED_ROWS = len(MARKETS) * sum(len(spec["games"]) for spec in _EXPECTED_CONFIG["genres"])
+EXPECTED_ROWS = sum(1 for country in MARKETS for spec in _EXPECTED_CONFIG["genres"]
+                    for game in spec["games"] if country not in game.get("excluded_markets", []))
 
 
 class TargetedTests(unittest.TestCase):
@@ -101,7 +102,7 @@ class TargetedTests(unittest.TestCase):
             self.assertTrue(s["chart_complete"])
             self.assertEqual(s["coverage_depth"], 100)
             matches = [r for r in rows if r["snapshot_id"] == s["snapshot_id"]]
-            self.assertEqual(len(matches), {7002: 2, 7014: 5, 7001: 2, 7015: 1}[s["genre_id"]])
+            self.assertEqual(len(matches), {7002: 2, 7014: 5, 7001: 2, 7015: (1 if s["country"] == "CN" else 2)}[s["genre_id"]])
             for r in matches:
                 self.assertEqual({k: r[k] for k in tracker.COMMON_FIELDS},
                                  {k: s[k] for k in tracker.COMMON_FIELDS})
@@ -328,7 +329,10 @@ class RegionalListingTests(unittest.TestCase):
         self.assertEqual({r["game_id"] for r in rows if r["genre_id"] == 7014},
                          {"genshin-impact", "honkai-star-rail", "zenless-zone-zero",
                           "honkai-impact-3rd", "tears-of-themis"})
-        self.assertEqual({r["game_id"] for r in rows if r["genre_id"] == 7015}, {"petit-planet"})
+        self.assertEqual({r["game_id"] for r in rows if r["genre_id"] == 7015},
+                         {"petit-planet", "tears-of-themis"})
+        self.assertFalse(any(r["country"] == "CN" and r["genre_id"] == 7015
+                             and r["game_id"] == "tears-of-themis" for r in rows))
         star_rows = [r for r in rows if r["game_id"] == "honkai-star-rail"]
         self.assertEqual({r["canonical_app_id"] for r in star_rows}, {STAR_RAIL})
         self.assertEqual({r["app_id"] for r in star_rows},
@@ -381,7 +385,8 @@ class RegionalListingTests(unittest.TestCase):
                                  ("1507310279", rank, "ranked"))
                 self.assertEqual(row["observed_title"], "未定事件簿")
                 self.assertEqual(row["coverage_depth"], 100)
-                self.assertEqual({r["genre_id"] for r in rows if r["game_id"] == "tears-of-themis"}, {7014})
+                self.assertEqual({r["genre_id"] for r in rows if r["game_id"] == "tears-of-themis"
+                          and r["country"] == "CN"}, {7014})
                 self.assertEqual(len(calls), EXPECTED_CHARTS)
                 self.assertEqual({url.split("/genre=")[1].split("/")[0] for url in calls},
                                  {"7001", "7002", "7014", "7015"})
