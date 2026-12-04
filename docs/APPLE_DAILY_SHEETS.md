@@ -17,9 +17,9 @@ No Tableau refresh or publication is performed.
 ## Dependencies and validation order
 
 The regional listing fix from PR #3 has been merged. This change targets
-`main` and uses roster v5: Adventure contains Genshin and Star Rail;
+`main` and uses roster v6: Adventure contains Genshin and Star Rail;
 Role-Playing contains those two plus ZZZ, Honkai Impact 3rd and Tears of Themis;
-Action contains ZZZ and Honkai Impact 3rd; Simulation contains Petit Planet (App ID 6776621908).
+Action contains ZZZ and Honkai Impact 3rd; Simulation contains Petit Planet (global App ID 6776621908; China override 6776623426; PH/VN unresolved).
 The publisher derives its expected target set from that config and rejects old/different rosters, CSV schemas and
 mismatched regional IDs.
 
@@ -101,8 +101,8 @@ remain text. Null ranks are blank cells, never zero or 101. Text is written as
 literal strings so titles beginning with `=` cannot become formulas.
 Use `game_id` for cross-market grouping and `app_id` for the actual regional
 listing. Unknown/outside-chart semantics remain those of the regional collector.
-VN Tears of Themis remains an unresolved listing: its rank and App ID stay
-blank with `unknown` / `unresolved_market_listing`, even on a complete chart.
+VN Tears of Themis and PH/VN Petit Planet remain unresolved listings: their
+rank and App ID stay blank with `unknown` / `unresolved_market_listing`, even on a complete chart. Petit Planet uses China App ID 6776623426.
 Themis uses only existing Role-Playing chart responses; it adds no chart requests.
 
 **First successful upload per Singapore date wins.** Additional collections or
