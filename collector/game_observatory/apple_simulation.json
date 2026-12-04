@@ -1,5 +1,5 @@
 {
-  "roster_version": "simulation-cross-market-v1",
+  "roster_version": "simulation-cross-market-v2",
   "requested_depth": 100,
   "genre": "simulation",
   "genre_id": 7015,
@@ -177,6 +177,20 @@
       },
       "market_mapping_notes": {
         "SG": "User requested Singapore coverage, but the Singapore App Store listing for App ID 6741141249 has not been independently confirmed. Keep as unresolved until a local listing is confirmed."
+      }
+    },
+    {
+      "game_id": "disney-sparklink-stars",
+      "app_id": "6760274605",
+      "title": "Disney Sparklink Stars",
+      "markets": [
+        "JP"
+      ],
+      "market_mapping_sources": {
+        "JP": "https://apps.apple.com/jp/app/id6760274605"
+      },
+      "market_mapping_notes": {
+        "JP": "Japan App Store lists this title under Adventure, not Simulation; listed for monitoring as a requested target. Apple listing shows planned release 2026-12-31."
       }
     }
   ]
