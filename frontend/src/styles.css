@@ -160,10 +160,10 @@ button { font: inherit; }
 .dashboard:has(.overview-layout) { max-width: 1568px; }
 .overview-layout { display: grid; grid-template-columns: minmax(0, 1106px) minmax(260px, 1fr); gap: 18px; align-items: start; }
 .tableau-panel { width: 100%; max-width: 1106px; }
-/* Keep the wrapper and iframe aligned at 1080 x 1000.
+/* Keep the wrapper and iframe aligned at 1080 x 1200.
    ResizeObserver scales the whole chart; overflow stays hidden. */
-.tableau-viewport { position: relative; max-width: 1080px; aspect-ratio: 1080 / 1000; margin: 0 12px 12px; overflow: hidden; border-radius: 6px; background: #111827; }
-.tableau-frame { position: absolute; top: 0; left: 0; display: block; width: 1080px; height: 1000px; transform-origin: top left; border: 0; overflow: hidden; background: #111827; }
+.tableau-viewport { position: relative; max-width: 1080px; aspect-ratio: 1080 / 1200; margin: 0 12px 12px; overflow: hidden; border-radius: 6px; background: #111827; }
+.tableau-frame { position: absolute; top: 0; left: 0; display: block; width: 1080px; height: 1200px; transform-origin: top left; border: 0; overflow: hidden; background: #111827; }
 .tableau-disclaimer { margin: 12px 22px 18px; color: #91a1af; font-size: .75rem; line-height: 1.6; }
 .tableau-calculations { min-width: 0; }
 .tableau-calculations .panel-heading { flex-direction: column; }
