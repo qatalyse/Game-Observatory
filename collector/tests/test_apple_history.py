@@ -17,7 +17,8 @@ RUN_ID = "44489555279"
 FIXED = datetime(2026, 11, 20, 2, tzinfo=timezone.utc)
 REPO = "qatalyse/Game-Observatory"
 EXPECTED_CHARTS = len(MARKETS) * len(load_config()["genres"])
-EXPECTED_RANKINGS = len(MARKETS) * sum(len(spec["games"]) for spec in load_config()["genres"])
+EXPECTED_RANKINGS = sum(1 for country in MARKETS for spec in load_config()["genres"]
+                        for game in spec["games"] if country not in game.get("excluded_markets", []))
 
 
 def source():
