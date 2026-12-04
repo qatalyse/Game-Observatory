@@ -31,6 +31,7 @@ GENRES = {
 }
 CHARTS = {
     "top-grossing": "topgrossingapplications",
+    "top-free": "topfreeapplications",
     "new-applications": "newapplications",
 }
 DEFAULT_DEPTH = 50
@@ -126,8 +127,8 @@ def parse_entries(payload: dict, depth: int, feed_type: str) -> tuple[list[dict]
     if not isinstance(raw, list):
         raise ValueError("Invalid Apple RSS entry list")
     # New Applications may ignore the requested limit; retain every returned entry.
-    # Top Grossing remains a strictly limited chart.
-    if feed_type == "top-grossing" and len(raw) > depth:
+    # Top Free and Top Grossing remain strictly limited charts.
+    if feed_type in {"top-grossing", "top-free"} and len(raw) > depth:
         raise ValueError(f"Feed returned {len(raw)} entries, exceeding requested depth {depth}")
 
     feed_meta = {
@@ -163,7 +164,9 @@ def parse_entries(payload: dict, depth: int, feed_type: str) -> tuple[list[dict]
 
         entries.append({
             "position": position,
-            "position_semantics": "grossing_chart_rank" if feed_type == "top-grossing" else "feed_order_not_verified_as_rank",
+            "position_semantics": ("grossing_chart_rank" if feed_type == "top-grossing" else
+                                  "free_chart_rank" if feed_type == "top-free" else
+                                  "feed_order_not_verified_as_rank"),
             "app_id": app_id,
             "title": title,
             "developer": _label(artist),
