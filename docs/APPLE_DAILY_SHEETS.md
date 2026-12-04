@@ -17,14 +17,14 @@ No Tableau refresh or publication is performed.
 ## Dependencies and validation order
 
 The regional listing fix from PR #3 has been merged. This change targets
-`main` and uses roster v4: Adventure contains Genshin and Star Rail;
+`main` and uses roster v5: Adventure contains Genshin and Star Rail;
 Role-Playing contains those two plus ZZZ, Honkai Impact 3rd and Tears of Themis;
-Action contains ZZZ and Honkai Impact 3rd. Card and Simulation are not requested.
+Action contains ZZZ and Honkai Impact 3rd; Simulation contains Petit Planet (App ID 6776621908).
 The publisher derives its expected target set from that config and rejects old/different rosters, CSV schemas and
 mismatched regional IDs.
 
 1. Use the existing manual collector on this PR's branch to validate a fresh
-   three-genre collection: 90 game rows, 30 chart rows, and the correct
+   four-genre collection: 100 game rows, 40 chart rows, and the correct
    CN/VN regional IDs. Not every title must be ranked for validation to pass.
 2. Merge the roster update after that review.
 3. Configure a **test spreadsheet** and Google identity below.
