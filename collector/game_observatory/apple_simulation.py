@@ -137,7 +137,7 @@ def collect(config=None, *, fetch=None, clock=None, run_id=None):
             unresolved = [g["game_id"] for g in targets if market_listing(g, country)[0] is None]
             statuses.append({
                 **common, "source_count": len(entries), "chart_complete": chart_status == "complete",
-                "target_count": len(targets), "unresolved_game_ids": ";".join(unresolved),
+                "unresolved_game_ids": ";".join(unresolved),
             })
             by_id = {e["app_id"]: e for e in entries}
             for game in targets:
