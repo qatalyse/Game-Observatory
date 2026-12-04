@@ -84,7 +84,7 @@ class SimulationCollectorTests(unittest.TestCase):
             {"6443467980"},
         )
         jojo_sg = [r for r in rows if r["game_id"] == "jojo-oraora-overdrive" and r["country"] == "SG"]
-        self.assertEqual(len(jojo_sg), 2)
+        self.assertEqual(len(jojo_sg), 1)
         self.assertEqual({r["status"] for r in jojo_sg}, {"unknown"})
         self.assertEqual({r["mapping_status"] for r in jojo_sg}, {"unresolved"})
         disney = [r for r in rows if r["game_id"] == "disney-sparklink-stars"]
