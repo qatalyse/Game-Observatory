@@ -47,7 +47,8 @@ class TargetedTests(unittest.TestCase):
         self.assertEqual([g["app_id"] for g in rpg["games"]],
                          [GENSHIN, STAR_RAIL, "1606356401", "1336342304", "1517957388"])
         self.assertEqual([g["app_id"] for g in action["games"]], ["1606356401", "1336342304"])
-        self.assertEqual([g["app_id"] for g in simulation["games"]], ["6776621908"])
+        self.assertEqual([g["app_id"] for g in simulation["games"]], ["6776621908", "1517957388"])
+        self.assertEqual(simulation["games"][1]["excluded_markets"], ["CN"])
         self.assertTrue(TRACKED_GAME_IDS <= {g["app_id"] for g in rpg["games"]})
         self.assertTrue(all(GENRES[g["genre"]] == g["genre_id"] for g in config["genres"]))
 
