@@ -85,6 +85,10 @@ def validate_config(config: dict) -> None:
             if not isinstance(game_id, str) or not game_id.strip() or game_id in seen_games:
                 raise ValueError("Game IDs must be nonempty and unique per genre")
             seen_games.add(game_id)
+            excluded = game.get("excluded_markets", [])
+            if (not isinstance(excluded, list) or len(excluded) != len(set(excluded))
+                    or any(country not in MARKETS for country in excluded)):
+                raise ValueError("excluded_markets must contain unique supported country codes")
             overrides = game.get("market_app_ids", {})
             if not isinstance(overrides, dict) or any(c not in MARKETS for c in overrides):
                 raise ValueError("Market overrides require supported country keys")
@@ -101,6 +105,8 @@ def validate_config(config: dict) -> None:
                 raise ValueError("A game must have consistent listings across genres")
             identities[game_id] = signature
             for country in MARKETS:
+                if country in game.get("excluded_markets", []):
+                    continue
                 resolved_id, _ = market_listing(game, country)
                 if resolved_id is not None:
                     if resolved_id in market_ids[country]:
@@ -156,10 +162,13 @@ def collect(config: dict | None = None, *, fetch=None, clock=None, run_id: str |
                 "chart_complete": chart_status == "complete",
                 "unresolved_game_ids": ";".join(
                     g.get("game_id", g["app_id"]) for g in spec["games"]
-                    if market_listing(g, country)[0] is None),
+                    if country not in g.get("excluded_markets", [])
+                    and market_listing(g, country)[0] is None),
             })
             by_id = {entry["app_id"]: entry for entry in entries}
             for game in spec["games"]:
+                if country in game.get("excluded_markets", []):
+                    continue
                 app_id, mapping_status = market_listing(game, country)
                 entry = by_id.get(app_id) if app_id is not None else None
                 if chart_status == "error":
