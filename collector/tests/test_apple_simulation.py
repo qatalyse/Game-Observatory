@@ -7,6 +7,7 @@ from pathlib import Path
 
 from game_observatory import apple_simulation as tracker
 from game_observatory import apple_simulation_sheets as sheets
+from game_observatory import apple_sheets as hoyo_sheets
 from game_observatory.apple import CHARTS, MARKETS
 from test_apple import payload
 
@@ -38,6 +39,7 @@ class SimulationCollectorTests(unittest.TestCase):
         }
         self.assertEqual(set(games), expected)
         self.assertEqual(games["disney-sparklink-stars"]["app_id"], "6760274605")
+        self.assertEqual(games["18trip"]["apple_categories"], ["adventure", "simulation"])
         self.assertEqual(games["petit-planet"]["market_app_ids"]["CN"], "6776623426")
         self.assertEqual(games["petit-planet"]["market_app_ids"]["VN"], "6793433962")
         self.assertEqual(games["love-and-deepspace"]["market_app_ids"]["JP"], "6443467980")
@@ -105,6 +107,11 @@ class SimulationCollectorTests(unittest.TestCase):
         petit = next(r for r in rows if r["game_id"] == "petit-planet" and r["country"] == "SG"
                      and r["feed_type"] == CHARTS["top-free"])
         self.assertEqual((petit["status"], petit["status_reason"]), ("unknown", "incomplete_chart"))
+
+    def test_simulation_sheet_columns_mirror_hoyoverse_sheet_exactly(self):
+        self.assertEqual(sheets.RANK_HEADERS, hoyo_sheets.RANK_HEADERS)
+        self.assertEqual(sheets.STATUS_HEADERS, hoyo_sheets.CHART_HEADERS)
+        self.assertNotIn("target_count", sheets.STATUS_HEADERS)
 
     def test_csv_round_trip_and_simulation_sheet_validation(self):
         def fetch(url):
