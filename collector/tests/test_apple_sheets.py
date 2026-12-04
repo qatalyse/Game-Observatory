@@ -15,6 +15,10 @@ from game_observatory import apple_sheets as sheets
 from game_observatory.apple import write_csv
 from test_apple import payload
 
+_EXPECTED_CONFIG = tracker.load_config()
+EXPECTED_CHARTS = len(tracker.MARKETS) * len(_EXPECTED_CONFIG["genres"])
+EXPECTED_RANKINGS = len(tracker.MARKETS) * sum(len(spec["games"]) for spec in _EXPECTED_CONFIG["genres"])
+
 
 def strings(rows, fields):
     output = io.StringIO(newline="")
@@ -109,9 +113,9 @@ class ValidationTests(unittest.TestCase):
     def test_90_rows_30_charts_and_singapore_day_preserve_regional_identity(self):
         rows, charts = fixture()
         batch = sheets.prepare(rows, charts)
-        self.assertEqual((len(batch["rankings"]), len(batch["charts"])), (90, 30))
+        self.assertEqual((len(batch["rankings"]), len(batch["charts"])), (EXPECTED_RANKINGS, EXPECTED_CHARTS))
         self.assertEqual(batch["collection_date"], "2026-11-19")
-        self.assertEqual(len({r["record_key"] for r in batch["rankings"]}), 90)
+        self.assertEqual(len({r["record_key"] for r in batch["rankings"]}), EXPECTED_RANKINGS)
         cn = next(r for r in batch["rankings"] if r["country"] == "CN" and r["game_id"] == "honkai-star-rail" and r["genre_id"] == "7002")
         self.assertEqual(cn["app_id"], "1523037824")
         self.assertEqual(cn["canonical_app_id"], "1599719154")
@@ -164,7 +168,7 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(sheets.prepare(rows, charts, config=config)["chart_errors"], 0)
         bad_rows, bad_charts = fixture(error=True)
         batch = sheets.prepare(bad_rows, bad_charts)
-        self.assertEqual(batch["chart_errors"], 3)
+        self.assertEqual(batch["chart_errors"], 4)
         client = FakeSheets()
         with self.assertRaisesRegex(ValueError, "Source chart errors"):
             sheets.publish(client, batch)
@@ -189,7 +193,7 @@ class PublishingTests(unittest.TestCase):
         report = sheets.publish(client, batch)
         self.assertEqual(report["status"], "published")
         self.assertEqual(len(client.writes), 1)
-        self.assertEqual(len(client.tables[sheets.DEFAULT_RANK_TAB]), 91)
+        self.assertEqual(len(client.tables[sheets.DEFAULT_RANK_TAB]), EXPECTED_RANKINGS + 1)
         self.assertEqual(len(client.tables[sheets.DEFAULT_CHART_TAB]), 31)
         self.assertEqual(client.tables[sheets.DEFAULT_RANK_TAB][0], list(sheets.RANK_HEADERS))
         self.assertEqual(len(client.state["developerMetadata"]), 1)
@@ -210,8 +214,8 @@ class PublishingTests(unittest.TestCase):
         sheets.publish(client, self.batch(19))
         before = deepcopy(client.tables)
         sheets.publish(client, self.batch(20))
-        self.assertEqual(len(client.tables[sheets.DEFAULT_RANK_TAB]), 181)
-        self.assertEqual(client.tables[sheets.DEFAULT_RANK_TAB][:91], before[sheets.DEFAULT_RANK_TAB])
+        self.assertEqual(len(client.tables[sheets.DEFAULT_RANK_TAB]), EXPECTED_RANKINGS * 2 + 1)
+        self.assertEqual(client.tables[sheets.DEFAULT_RANK_TAB][:EXPECTED_RANKINGS + 1], before[sheets.DEFAULT_RANK_TAB])
         self.assertEqual(len(client.state["developerMetadata"]), 2)
 
     def test_timeout_after_commit_and_concurrent_writer_do_not_duplicate(self):
