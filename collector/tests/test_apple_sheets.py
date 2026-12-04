@@ -226,14 +226,14 @@ class PublishingTests(unittest.TestCase):
                 report = sheets.publish(client, self.batch(), sleep=lambda _: None)
                 self.assertEqual(report["status"], "already_published")
                 self.assertEqual(len(client.writes), 1)
-                self.assertEqual(len(client.tables[sheets.DEFAULT_RANK_TAB]), 91)
+                self.assertEqual(len(client.tables[sheets.DEFAULT_RANK_TAB]), EXPECTED_RANKINGS + 1)
 
     def test_transient_errors_retry_with_backoff_then_succeed(self):
         client, pauses = FakeSheets(), []
         client.failures = [sheets.SheetsError(429), sheets.SheetsError(503)]
         self.assertEqual(sheets.publish(client, self.batch(), sleep=pauses.append)["status"], "published")
         self.assertEqual(pauses, [2, 4])
-        self.assertEqual(len(client.tables[sheets.DEFAULT_RANK_TAB]), 91)
+        self.assertEqual(len(client.tables[sheets.DEFAULT_RANK_TAB]), EXPECTED_RANKINGS + 1)
 
     def test_read_failures_and_exhaustion_do_not_blindly_append(self):
         client, pauses = FakeSheets(), []
