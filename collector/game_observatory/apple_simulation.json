@@ -1,10 +1,9 @@
 {
-  "roster_version": "simulation-cross-market-v3",
+  "roster_version": "simulation-cross-market-v4",
   "requested_depth": 100,
   "genre": "simulation",
   "genre_id": 7015,
   "charts": [
-    "top-free",
     "top-grossing"
   ],
   "games": [
