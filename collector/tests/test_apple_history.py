@@ -9,13 +9,15 @@ import unittest
 from unittest.mock import patch
 
 from game_observatory import apple_history as history, apple_sheets as sheets
-from game_observatory.apple import write_csv
-from game_observatory.apple_hoyoverse import FIELDS, STATUS_FIELDS
+from game_observatory.apple import MARKETS, write_csv
+from game_observatory.apple_hoyoverse import FIELDS, STATUS_FIELDS, load_config
 from test_apple_sheets import FakeSheets, fixture
 
 RUN_ID = "44489555279"
 FIXED = datetime(2026, 11, 20, 2, tzinfo=timezone.utc)
 REPO = "qatalyse/Game-Observatory"
+EXPECTED_CHARTS = len(MARKETS) * len(load_config()["genres"])
+EXPECTED_RANKINGS = len(MARKETS) * sum(len(spec["games"]) for spec in load_config()["genres"])
 
 
 def source():
@@ -74,7 +76,7 @@ class HistoryTests(unittest.TestCase):
             rows, _ = saved(directory)
             original = {(row["snapshot_id"], row["game_id"]): deepcopy(row) for row in rows}
             batch = history.historical_batch(directory, RUN_ID, "1", "2026-11-19", clock=lambda: FIXED)
-        self.assertEqual((len(batch["rankings"]), len(batch["charts"])), (90, 30))
+        self.assertEqual((len(batch["rankings"]), len(batch["charts"])), (EXPECTED_RANKINGS, EXPECTED_CHARTS))
         self.assertEqual(batch["collection_date"], "2026-11-19")
         self.assertEqual(batch["publication_key"], "apple-hoyoverse:2026-11-19")
         for row in batch["rankings"]:
@@ -157,7 +159,7 @@ class HistoryTests(unittest.TestCase):
                 self.assertEqual(history.main(args(directory) + ["--publish"], clock=lambda: FIXED), 0)
         reports = [json.loads(line) for line in output.getvalue().splitlines()]
         self.assertEqual([r["status"] for r in reports], ["published", "already_published"])
-        for title, count in ((sheets.DEFAULT_RANK_TAB, 90), (sheets.DEFAULT_CHART_TAB, 30)):
+        for title, count in ((sheets.DEFAULT_RANK_TAB, EXPECTED_RANKINGS), (sheets.DEFAULT_CHART_TAB, EXPECTED_CHARTS)):
             self.assertEqual(client.tables[title][:count + 1], original[title])
             self.assertEqual(len(client.tables[title]), 2 * count + 1)
             self.assertEqual({r[0] for r in client.tables[title][count + 1:]}, {"2026-11-19"})
