@@ -1,5 +1,5 @@
 {
-  "roster_version": "three-genres-five-titles-v4",
+  "roster_version": "four-genres-six-titles-v5",
   "requested_depth": 100,
   "genres": [
     {
@@ -164,6 +164,17 @@
             "PH": "https://apps.apple.com/ph/app/honkai-impact-3/id1299582178",
             "VN": "https://apps.apple.com/vn/app/honkai-impact-3-vn/id6448864292"
           }
+        }
+      ]
+    },
+    {
+      "genre": "simulation",
+      "genre_id": 7015,
+      "games": [
+        {
+          "app_id": "6776621908",
+          "title": "Petit Planet",
+          "game_id": "petit-planet"
         }
       ]
     }
