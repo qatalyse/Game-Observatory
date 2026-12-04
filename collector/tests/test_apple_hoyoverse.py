@@ -271,7 +271,7 @@ class RegionalListingTests(unittest.TestCase):
                 "VN": "6448864292",
             },
             "tears-of-themis": {"CN": "1507310279", "VN": None},
-            "petit-planet": {},
+            "petit-planet": {"CN": "6776623426", "PH": "6776621908", "VN": "6793433962"},
 
         }
         for game_id, markets in expected.items():
@@ -280,6 +280,11 @@ class RegionalListingTests(unittest.TestCase):
                     self.assertEqual(tracker.market_listing(games[game_id], country)[0], app_id)
         self.assertEqual(set(games), {"genshin-impact", "honkai-star-rail", "zenless-zone-zero", "honkai-impact-3rd", "tears-of-themis", "petit-planet"})
         self.assertEqual(games["petit-planet"]["app_id"], "6776621908")
+        self.assertEqual(games["petit-planet"]["market_mapping_sources"], {
+            "CN": "https://apps.apple.com/cn/app/id6776623426",
+            "PH": "https://apps.apple.com/ph/app/petit-planet/id6776621908",
+            "VN": "https://apps.apple.com/vn/app/petit-planet-gamota/id6793433962",
+        })
         self.assertEqual(tracker.market_listing(games["genshin-impact"], "US"),
                          (GENSHIN, "default"))
 
