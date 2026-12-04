@@ -47,7 +47,8 @@ def prepare(rows, charts, config=None):
     chart_types = config["charts"]
     targets = {(country, game["game_id"]): game
                for game in config["games"] for country in game["markets"]}
-    expected_charts = {(country, chart) for country in markets for chart in chart_types}
+    rss_charts = {CHARTS[chart] for chart in chart_types}
+    expected_charts = {(country, feed_type) for country in markets for feed_type in rss_charts}
     chart_map, dates, runs, snapshots = {}, set(), set(), set()
     for c in charts:
         key = (c["country"], c["feed_type"])
@@ -60,8 +61,7 @@ def prepare(rows, charts, config=None):
         coverage = int(c["coverage_depth"])
         if depth != config["requested_depth"] or int(c["source_count"]) != coverage or coverage > depth:
             raise ValueError("Invalid chart depth/count")
-        expected_feed = {"top-free": "topfreeapplications", "top-grossing": "topgrossingapplications"}[key[1]]
-        if c["feed_type"] != expected_feed:
+        if c["feed_type"] not in rss_charts:
             raise ValueError("Unexpected Apple chart type")
         if c["genre"] != "simulation" or c["genre_id"] != "7015" or c["roster_version"] != config["roster_version"]:
             raise ValueError("Unexpected genre or roster version")
@@ -107,7 +107,7 @@ def prepare(rows, charts, config=None):
                 raise ValueError("Invalid absence status")
         seen.add(record_key)
 
-    expected_rows = {(country, game["game_id"], chart) for country, game in targets
+    expected_rows = {(country, game_id, CHARTS[chart]) for (country, game_id) in targets
                      for chart in chart_types}
     if seen != expected_rows:
         raise ValueError("Missing configured Simulation target observations")
