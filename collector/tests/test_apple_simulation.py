@@ -45,12 +45,12 @@ class SimulationCollectorTests(unittest.TestCase):
         self.assertEqual(games["love-and-deepspace"]["market_app_ids"]["JP"], "6443467980")
         self.assertEqual(games["love-and-deepspace"]["market_app_ids"]["CN"], "1618911882")
 
-    def test_daily_collection_fetches_10_grossing_charts_and_writes_only_target_observations(self):
+    def test_daily_collection_fetches_20_free_and_grossing_charts_and_writes_only_target_observations(self):
         calls = []
         def fetch(url):
             calls.append(url)
             country = url.split("/")[3].upper()
-            chart = "top-grossing"
+            chart = "top-free" if "/topfreeapplications/" in url else "top-grossing"
             ids = [str(800000 + n) for n in range(100)]
             targets = [g for g in self.config["games"] if country in g["markets"]]
             for index, game in enumerate(targets):
@@ -62,13 +62,13 @@ class SimulationCollectorTests(unittest.TestCase):
         rows, statuses = tracker.collect(
             self.config, fetch=fetch, clock=lambda: FIXED, run_id="simulation-fixture"
         )
-        expected_rows = sum(len(g["markets"]) for g in self.config["games"])
-        self.assertEqual(len(calls), 10)
-        self.assertEqual(len(statuses), 10)
+        expected_rows = sum(len(g["markets"]) for g in self.config["games"]) * 2
+        self.assertEqual(len(calls), 20)
+        self.assertEqual(len(statuses), 20)
         self.assertEqual(len(rows), expected_rows)
-        self.assertEqual(expected_rows, 47)
+        self.assertEqual(expected_rows, 94)
         self.assertEqual({s["chart_status"] for s in statuses}, {"complete"})
-        self.assertEqual({r["feed_type"] for r in rows}, {CHARTS["top-grossing"]})
+        self.assertEqual({r["feed_type"] for r in rows}, {CHARTS["top-free"], CHARTS["top-grossing"]})
         self.assertEqual({r["genre_id"] for r in rows}, {7015})
         self.assertEqual({r["game_id"] for r in rows}, {g["game_id"] for g in self.config["games"]})
         self.assertEqual(
@@ -84,7 +84,7 @@ class SimulationCollectorTests(unittest.TestCase):
             {"6443467980"},
         )
         jojo_sg = [r for r in rows if r["game_id"] == "jojo-oraora-overdrive" and r["country"] == "SG"]
-        self.assertEqual(len(jojo_sg), 1)
+        self.assertEqual(len(jojo_sg), 2)
         self.assertEqual({r["status"] for r in jojo_sg}, {"unknown"})
         self.assertEqual({r["mapping_status"] for r in jojo_sg}, {"unresolved"})
         disney = [r for r in rows if r["game_id"] == "disney-sparklink-stars"]
@@ -131,11 +131,11 @@ class SimulationCollectorTests(unittest.TestCase):
             self.config,
         )
         self.assertEqual(batch["collection_date"], "2026-12-04")
-        self.assertEqual(len(batch["rankings"]), 47)
-        self.assertEqual(len(batch["charts"]), 10)
+        self.assertEqual(len(batch["rankings"]), 94)
+        self.assertEqual(len(batch["charts"]), 20)
         self.assertEqual(batch["chart_errors"], 0)
         keys = {r["record_key"] for r in batch["rankings"]}
-        self.assertEqual(len(keys), 47)
+        self.assertEqual(len(keys), 94)
 
     def test_invalid_feed_configuration_is_rejected_before_fetch(self):
         bad = dict(self.config)
