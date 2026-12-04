@@ -1,5 +1,5 @@
 {
-  "roster_version": "four-genres-six-titles-v6",
+  "roster_version": "four-genres-six-titles-v7",
   "requested_depth": 100,
   "genres": [
     {
@@ -177,15 +177,13 @@
           "game_id": "petit-planet",
           "market_app_ids": {
             "CN": "6776623426",
-            "PH": null,
-            "VN": null
+            "PH": "6776621908",
+            "VN": "6793433962"
           },
           "market_mapping_sources": {
-            "CN": "https://apps.apple.com/cn/app/id6776623426"
-          },
-          "market_mapping_notes": {
-            "PH": "Regional App Store listing has not yet been verified. Do not assume the global listing is valid in this storefront.",
-            "VN": "Regional App Store listing has not yet been verified. Do not assume the global listing is valid in this storefront."
+            "CN": "https://apps.apple.com/cn/app/id6776623426",
+            "PH": "https://apps.apple.com/ph/app/petit-planet/id6776621908",
+            "VN": "https://apps.apple.com/vn/app/petit-planet-gamota/id6793433962"
           }
         }
       ]
