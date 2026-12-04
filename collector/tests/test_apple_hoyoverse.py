@@ -271,6 +271,7 @@ class RegionalListingTests(unittest.TestCase):
                 "VN": "6448864292",
             },
             "tears-of-themis": {"CN": "1507310279", "VN": None},
+            "petit-planet": {},
 
         }
         for game_id, markets in expected.items():
@@ -321,7 +322,8 @@ class RegionalListingTests(unittest.TestCase):
                          {"zenless-zone-zero", "honkai-impact-3rd"})
         self.assertEqual({r["game_id"] for r in rows if r["genre_id"] == 7014},
                          {"genshin-impact", "honkai-star-rail", "zenless-zone-zero",
-                          "honkai-impact-3rd", "tears-of-themis", "petit-planet"})
+                          "honkai-impact-3rd", "tears-of-themis"})
+        self.assertEqual({r["game_id"] for r in rows if r["genre_id"] == 7015}, {"petit-planet"})
         star_rows = [r for r in rows if r["game_id"] == "honkai-star-rail"]
         self.assertEqual({r["canonical_app_id"] for r in star_rows}, {STAR_RAIL})
         self.assertEqual({r["app_id"] for r in star_rows},
