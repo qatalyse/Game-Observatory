@@ -1,13 +1,13 @@
 # Daily Apple Simulation cross-market collection
 
-This workflow maintains a second Apple ranking history in the dedicated
+This workflow maintains a separate Apple Top Grossing ranking history in the dedicated
 [Simulation workbook](https://docs.google.com/spreadsheets/d/1kOHGWGVVJ-c-Ar4q29auUYhDhuTqW_WRCpJFkf-TbTk/edit).
 It is separate from the HoYoverse Top Grossing workbook and has its own
 publication receipts and row keys.
 
 ## Collection scope
 
-The Apple legacy RSS charts requested each day are:
+The Apple legacy RSS chart requested each day is:
 
 - Top Grossing only: `topgrossingapplications`
 - Apple genre: Simulation (`7015`)
@@ -74,8 +74,8 @@ appropriate feed type.
 There are currently 47 configured title-market combinations. Each is checked
 against the Top Grossing chart only:
 
-- **94 ranking observations** (47 target-market combinations × 2 chart types)
-- **20 chart-status observations** (10 markets × 2 chart types)
+- **47 ranking observations** (one per configured title-market combination)
+- **10 chart-status observations** (one per market)
 
 The two CSV artifacts are:
 
