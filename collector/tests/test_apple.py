@@ -41,7 +41,11 @@ class AppleCollectorTests(unittest.TestCase):
         self.assertEqual(GENRES["casual"], 7003)
         self.assertIn("/genre=7017/", feed_url("SG", "strategy", 50, "top-grossing"))
         self.assertIn("/genre=7003/", feed_url("SG", "casual", 50, "top-grossing"))
-        self.assertEqual(set(CHARTS), {"top-grossing", "new-applications"})
+        self.assertEqual(set(CHARTS), {"top-grossing", "top-free", "new-applications"})
+        self.assertEqual(
+            feed_url("SG", "simulation", 100, "top-free"),
+            "https://itunes.apple.com/sg/rss/topfreeapplications/limit=100/genre=7015/json",
+        )
         self.assertEqual(
             feed_url("SG", "games", 20, "top-grossing"),
             "https://itunes.apple.com/sg/rss/topgrossingapplications/limit=20/genre=6014/json",
