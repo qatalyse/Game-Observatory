@@ -19,7 +19,7 @@ RANK_TAB = "SimulationRankHistory"
 STATUS_TAB = "SimulationChartStatuses"
 RANK_HEADERS = ("collection_date", "publication_key", "record_key") + RANK_FIELDS
 STATUS_HEADERS = ("collection_date", "publication_key", "record_key") + STATUS_FIELDS
-NUMERIC_FIELDS = {"rank", "genre_id", "requested_depth", "coverage_depth", "source_count", "http_status", "target_count"}
+NUMERIC_FIELDS = {"rank", "genre_id", "requested_depth", "coverage_depth", "source_count", "http_status"}
 MARKER_KEY = "game_observatory.apple.simulation.daily.v1"
 
 
