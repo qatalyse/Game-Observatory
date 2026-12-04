@@ -1,0 +1,113 @@
+name: Daily Apple Simulation cross-market retrieval and Sheets
+
+on:
+  schedule:
+    # Same collection window as HoYoverse; enable only after test publication.
+    - cron: "22 18 * * *"
+  workflow_dispatch:
+    inputs:
+      publish_to_sheets:
+        description: "Publish validated Simulation observations to the dedicated workbook"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-simulation-daily-sheets
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.event_name == 'workflow_dispatch' || vars.APPLE_SIMULATION_DAILY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      validated: ${{ steps.validate.outcome == 'success' }}
+    defaults:
+      run:
+        working-directory: collector
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline collector and publisher tests
+        run: python -m unittest discover -s tests -v
+      - name: Collect Top Free and Top Grossing Simulation targets
+        id: collect
+        continue-on-error: true
+        run: python -m game_observatory.apple_simulation --output data/apple-simulation
+      - name: Validate the full target batch without Google access
+        id: validate
+        if: steps.collect.outcome == 'success'
+        run: python -m game_observatory.apple_simulation_sheets --input data/apple-simulation
+      - name: Retain both CSV artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apple-simulation-daily-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            collector/data/apple-simulation/apple_simulation_rankings.csv
+            collector/data/apple-simulation/apple_simulation_chart_statuses.csv
+          if-no-files-found: error
+          retention-days: 30
+      - name: Fail after retaining chart errors
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "Simulation source collection failed. CSV artifacts are retained; Sheets publishing is skipped."
+          exit 1
+
+  publish:
+    needs: collect
+    if: >-
+      needs.collect.result == 'success' && needs.collect.outputs.validated == 'true' &&
+      ((github.event_name == 'schedule' && vars.APPLE_SIMULATION_DAILY_ENABLED == 'true') ||
+       (github.event_name == 'workflow_dispatch' && inputs.publish_to_sheets))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: collector
+    env:
+      GOOGLE_SHEETS_SPREADSHEET_ID: ${{ vars.APPLE_SIMULATION_SPREADSHEET_ID || '1kOHGWGVVJ-c-Ar4q29auUYhDhuTqW_WRCpJFkf-TbTk' }}
+      GOOGLE_WIF_PROVIDER: ${{ vars.GOOGLE_WIF_PROVIDER }}
+      GOOGLE_SERVICE_ACCOUNT: ${{ vars.GOOGLE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check publishing configuration
+        run: |
+          python - <<'PY'
+          import os
+          required = ("GOOGLE_SHEETS_SPREADSHEET_ID", "GOOGLE_WIF_PROVIDER", "GOOGLE_SERVICE_ACCOUNT")
+          missing = [name for name in required if not os.environ.get(name)]
+          if missing:
+              raise SystemExit("Configure repository Actions variables: " + ", ".join(missing))
+          PY
+      - name: Install upload-only authentication dependency
+        run: python -m pip install -r requirements-sheets.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: apple-simulation-daily-${{ github.run_id }}-${{ github.run_attempt }}
+          path: collector/data/apple-simulation
+      - name: Authenticate to Google through short-lived federation
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_WIF_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_SERVICE_ACCOUNT }}
+          create_credentials_file: true
+          export_environment_variables: true
+      - name: Publish daily Simulation snapshot with duplicate protection
+        run: python -m game_observatory.apple_simulation_sheets --input data/apple-simulation --publish
